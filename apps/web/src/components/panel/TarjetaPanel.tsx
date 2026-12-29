@@ -3,6 +3,8 @@ import type { PanelEnPausa, PanelSinTarea, PanelTrabajando } from '@afull/shared
 import { hace, horaCorta, motivoPausa } from '../../lib/api-panel.js';
 
 type Persona = { persona_id: string; nombre: string };
+/** Desde cuándo un reloj seguido parece olvidado (solo avisa; lo cierra la oficina en Personas → Horas de…). */
+const HORAS_RELOJ_LARGO = 12;
 const caja = 'rounded border border-[#1f2937] bg-[#111318] p-3 text-xs';
 
 function BotonAsignar({ p, onAsignar }: { p: Persona; onAsignar: (p: Persona) => void }) {
@@ -15,6 +17,8 @@ function BotonAsignar({ p, onAsignar }: { p: Persona; onAsignar: (p: Persona) =>
 }
 
 export function TarjetaTrabajando({ p, segundos, onAsignar }: { p: PanelTrabajando; segundos: number; onAsignar: (p: Persona) => void }) {
+  const aviso = p.salio ? 'Marcó salida: ¿se olvidó de pausar?'
+    : segundos > HORAS_RELOJ_LARGO * 3600 ? `Más de ${HORAS_RELOJ_LARGO} h seguidas: ¿se olvidó de pausar?` : null;
   return (
     <li className={caja} data-testid={`trabajando-${p.persona_id}`}>
       <div className="flex items-center justify-between gap-2">
@@ -23,9 +27,7 @@ export function TarjetaTrabajando({ p, segundos, onAsignar }: { p: PanelTrabajan
       </div>
       <p className="mt-1 text-neutral-300">{p.tarea_descripcion}</p>
       <p className="text-neutral-500"><span className="text-[#ea580c]">{p.ot_codigo}</span> · {p.cliente_nombre}</p>
-      {p.salio && (
-        <p className="mt-1 flex items-center gap-1 text-amber-400"><AlertTriangle className="h-3.5 w-3.5" /> Marcó salida: ¿se olvidó de pausar?</p>
-      )}
+      {aviso && <p className="mt-1 flex items-center gap-1 text-amber-400"><AlertTriangle className="h-3.5 w-3.5" /> {aviso}</p>}
       <BotonAsignar p={p} onAsignar={onAsignar} />
     </li>
   );

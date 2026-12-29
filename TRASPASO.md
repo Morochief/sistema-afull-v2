@@ -394,6 +394,7 @@ Nunca en el repo. Locales en `.env` y `.env.test` (en `.gitignore`); en producci
 
 | Fecha | Commit | Resumen | Verificación |
 | :--- | :--- | :--- | :--- |
+| 2026-12-29 | Loop 14 (ajuste) | El Panel avisa un reloj de más de 12 h seguidas aunque la persona no haya marcado salida. Sin migración. | CA-14.8 1/1; API 289/289 sin `anon`, web 229/229, recorridos 28/28 |
 | 2026-11-26 | Loop 22 (ajuste) | El montaje va en Logística (Montaje, Desmontaje, Instalación, Reparación), a pedido de José. Migración `0028`. | CA-22.8 1/1; API 290/291 (anon), web 228/228, recorridos 29/29 |
 | 2026-11-24 | Loop 22 | Áreas de trabajo de aFull, procesos de su lista, "Medidas en cm" por proceso, horas por área en la OT y reporte OT × área. Migración `0027`. | API 5/5, web 3/3, recorrido 6/6; totales API 289/290 (anon), web 228/228 |
 | 2026-11-18 | Loop 21 | Cobranzas: facturas emitidas con saldo, recibos de dinero como el de Prosegur (A4, importe en letras, retenciones, varias facturas), portal del cliente y saldo en la ficha. Migración `0026`. | API 6/6 + letras 16/16, web 3/3, recorrido 7/7; totales API 284/285 (anon), web 225/225 |

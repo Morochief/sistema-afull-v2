@@ -920,3 +920,17 @@ El usuario cargó `DEMO_DATABASE_URL_RESPALDO` y `DEMO_SUPABASE_SECRET_KEY` en G
 - **Vercel:** el paquete publicado ya no trae el área "Montaje e instalación" y sí "Logística".
 - Desde el 25/11 no inicio sesión en Vercel con contraseña (regla de seguridad del entorno): los recorridos con usuario en Vercel los hace el usuario cargando la clave.
 - `D:\sistema-afull` quedó en `bc6ada4`.
+
+## 2026-12-29 — Prueba en Vercel con sesión y aviso de reloj largo (Loop 14, ajuste)
+
+**Prueba en Vercel (demo):** el usuario inició sesión a mano con `afull` (admin).
+- 22 pantallas del menú y 4 fichas abren sin errores de API ni de página.
+- Control en vivo, con dos pestañas: iniciar, pausar, reanudar y finalizar se ven en la otra en 1 a 2 s, sin recargar.
+- Permisos: `PER-2026-0004` pedida, autorizada y registrada, con tres firmas. Registrar sin autorizar → 400; sin motivo → 400; misma clave → 200 con el mismo permiso.
+- `OT-ZZ-2511` (prueba propia de noviembre) cancelada.
+
+**Hallazgo:** reloj de Eduardo abierto desde el 10/11 en `OT-2026-0011`. "Cerrar con hora" responde 400 ("Solo se corrigen horas de los últimos 31 días"): un reloj abierto hace más de 31 días no se puede cerrar con su hora real desde la app. **Pendiente de decisión del usuario.**
+
+**Cambio:** `TarjetaPanel.tsx` avisa "Más de 12 h seguidas: ¿se olvidó de pausar?" (CA-14.8).
+
+**Evidencia (local):** CA-14.8 falla con el código anterior y pasa con el nuevo; web 229/229; lint 0, `pnpm typecheck` 0, build 0; recorridos 28/28 (sin correr `prueba-sin-senal-recarga`). API: 287/289 en la corrida completa; las 2 fallas eran por `ALMACENAMIENTO=memoria` en el `.env.test` local y pasan sin esa variable (10/10 en sus dos archivos).

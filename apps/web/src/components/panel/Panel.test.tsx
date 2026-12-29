@@ -38,6 +38,17 @@ describe('Loop 14 — Panel de Gerardo (pantalla)', () => {
     expect(screen.queryByText(/Gs\./)).toBeNull();
   });
 
+  it('CA-14.8: avisa un reloj de más de 12 horas aunque no haya marcado salida; con menos, no', async () => {
+    const con = (persona_id: string, minutos: number, salio = false) => ({ ...panel.trabajando[0], persona_id, salio, desde: new Date(Date.now() - minutos * 60_000).toISOString() });
+    api.panel.mockResolvedValue({ ...panel, trabajando: [con('largo', 12 * 60 + 5), con('normal', 11 * 60 + 55), con('ambos', 13 * 60, true)] });
+    conQuery(<PanelPage />);
+    expect((await screen.findByTestId('trabajando-largo')).textContent).toContain('Más de 12 h seguidas: ¿se olvidó de pausar?');
+    expect(screen.getByTestId('trabajando-normal').textContent).not.toContain('olvidó');
+    // Con los dos motivos sale un solo aviso, el de la salida.
+    expect(screen.getByTestId('trabajando-ambos').textContent?.match(/olvidó/g)).toHaveLength(1);
+    expect(screen.getByTestId('trabajando-ambos').textContent).toContain('Marcó salida');
+  });
+
   it('asignar con la hoja en borrador: crea la tarea para esa persona y activa la hoja', async () => {
     api.panel.mockResolvedValue(panel);
     api.ots.mockResolvedValue({ items: [

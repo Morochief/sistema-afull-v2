@@ -45,3 +45,10 @@ El viejo dejaba que Gerardo **iniciara** el reloj de otro. Choca con la decisió
 - **En pausa** = sin reloj abierto, y su último tramo de hoy cerró en una tarea que sigue **PAUSADA** (no FIN). Tiene prioridad sobre "Sin tarea en marcha".
 - **Pendientes para hoy** = tareas suyas PENDIENTE o PAUSADA, con la hoja de la OT **activa**, OT no final y día vacío o hasta hoy (lo mismo que ve en Mi trabajo).
 - **En vivo:** crear una tarea, activar la hoja y marcar entrada/salida ahora publican un evento mínimo (tipo + id), así el panel y Mi trabajo se actualizan al instante (antes solo iniciar/pausar/finalizar publicaban).
+
+## Ajuste 29/12/2026 — aviso de reloj largo (CA-14.8)
+
+En demo, un reloj quedó abierto del 10/11 al 29/12 sin que el Panel avisara: el aviso salía solo si la persona marcaba salida.
+
+- "Trabajando" avisa **Más de 12 h seguidas: ¿se olvidó de pausar?** aunque no haya marcado salida. Si marcó salida, sale solo ese aviso.
+- Solo avisa: no cierra el reloj. Se calcula en el navegador con `desde`; la API no cambia.
