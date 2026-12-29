@@ -54,6 +54,19 @@ describe('Loop 13 — corregir y cargar horas a mano', () => {
     expect((await e.juan('POST', `/api/horas/${id}/cerrar`, { horaFin: h(1, '09:00'), motivo: 'otra vez' })).status).toBe(409);
   });
 
+  it('CA-13.7: un reloj abierto hace más de 31 días se cierra con su hora real; tope de 16 h; lo ya cerrado sigue con 31 días', async () => {
+    const e = await escenario();
+    const id = await e.tramo(h(49, '15:10'), null);
+    const cerrar = (horaFin: string) => e.juan('POST', `/api/horas/${id}/cerrar`, { horaFin, motivo: 'Reloj olvidado' });
+    expect((await cerrar(h(49, '15:00'))).status).toBe(400); // antes del inicio
+    const largo = await cerrar(h(48, '07:11')); // 16 h 01 min
+    expect([largo.status, largo.j.error]).toEqual([400, 'Un tramo no puede pasar de 16 horas']);
+    expect((await cerrar(h(-1, '08:00'))).status).toBe(400); // futuro
+    expect((await cerrar(h(49, '17:10'))).status).toBe(200);
+    expect(await e.costo()).toBe(42000);
+    expect((await e.juan('POST', `/api/horas/${id}/correccion`, { horaFin: h(49, '16:10'), motivo: 'otra vez' })).status).toBe(400);
+  });
+
   it('CA-13.2: corregir el fin de un tramo cerrado: baja el costo, el tramo original no cambia, una sola vez', async () => {
     const e = await escenario();
     const id = await e.tramo(h(1, '08:00'), h(1, '12:00'));

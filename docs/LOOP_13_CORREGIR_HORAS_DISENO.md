@@ -20,7 +20,7 @@ Las horas son **eventos inmutables** (`tarea_intervalo`). No se edita un tramo: 
 ## 4. Quién puede
 - `admin` (Juan, Gerardo) y `rrhh` (Sofi): son horas que se pagan.
 - **No** sobre OTs TERMINADAS o CANCELADAS: su costo está congelado (409 con mensaje claro).
-- Ventana: hasta 31 días hacia atrás; nada en el futuro.
+- Ventana: hasta 31 días hacia atrás; nada en el futuro. **Excepción (29/12/2026, aprobada por el usuario):** cerrar un reloj **todavía abierto** no tiene ventana, con tope de 16 h por tramo.
 
 ## 5. Pantalla
 - **Personas → [persona] → Horas** (o desde la OT, sección Hoja de ruta, en cada tarea): lista de tramos por día con inicio, fin, duración, tarea y OT; los corregidos muestran "corregido: 17:30 (antes 23:59) · motivo · quién".
@@ -40,6 +40,7 @@ Las horas son **eventos inmutables** (`tarea_intervalo`). No se edita un tramo: 
 - **CA-13.4** Rechazos: solapamiento con otro tramo → 409; corrección que alarga o fin < inicio → 400; OT terminada → 409; sin motivo → 400; taller o montaje → 403.
 - **CA-13.5** `intervalo_correccion` no se modifica ni se borra (triggers); `afull_api` sin DELETE.
 - **CA-13.6** Recorrido Playwright: Gerardo cierra con hora el reloj olvidado de un operario y carga 2 h a mano; la OT muestra el costo corregido.
+- **CA-13.7** (29/12/2026) Un reloj abierto hace más de 31 días se cierra con su hora real → 200; más de 16 h, antes del inicio o en el futuro → 400; corregir un tramo ya cerrado sigue con 31 días.
 
 ## 8. Supuestos (confirmados por el usuario 2026-11-10)
 > Decisión: Juan, Gerardo y Sofi corrigen; los operarios no se cargan horas.

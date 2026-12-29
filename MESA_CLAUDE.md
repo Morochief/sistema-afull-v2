@@ -934,3 +934,8 @@ El usuario cargó `DEMO_DATABASE_URL_RESPALDO` y `DEMO_SUPABASE_SECRET_KEY` en G
 **Cambio:** `TarjetaPanel.tsx` avisa "Más de 12 h seguidas: ¿se olvidó de pausar?" (CA-14.8).
 
 **Evidencia (local):** CA-14.8 falla con el código anterior y pasa con el nuevo; web 229/229; lint 0, `pnpm typecheck` 0, build 0; recorridos 28/28 (sin correr `prueba-sin-senal-recarga`). API: 287/289 en la corrida completa; las 2 fallas eran por `ALMACENAMIENTO=memoria` en el `.env.test` local y pasan sin esa variable (10/10 en sus dos archivos).
+
+## 2026-12-29 — Loop 13, ajuste: cerrar un reloj abierto hace más de 31 días
+
+**Decisión del usuario:** cerrar un reloj todavía abierto no tiene la ventana de 31 días; tope de 16 h por tramo. Corregir lo cerrado y cargar a mano siguen igual.
+**Evidencia (local):** CA-13.7 falla con el código anterior y pasa con el nuevo; Loop 13 7/7; API 290/290 sin `anon.test.ts`; lint 0, `pnpm typecheck` 0.

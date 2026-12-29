@@ -25,8 +25,14 @@ async function enTx<T>(fn: (tx: TransactionSql) => Promise<T>): Promise<T> {
 }
 
 const ms = (iso: string | Date) => new Date(iso).getTime();
-function exigirVentana(inicio: string | Date, fin: string | Date) {
+function exigirPasado(fin: string | Date) {
   if (ms(fin) > Date.now()) throw new ErrorApp(400, 'La hora no puede estar en el futuro');
+}
+function exigirTope(inicio: string | Date, fin: string | Date) {
+  if (ms(fin) - ms(inicio) > HORAS_MAX_TRAMO * 3_600_000) throw new ErrorApp(400, `Un tramo no puede pasar de ${HORAS_MAX_TRAMO} horas`);
+}
+function exigirVentana(inicio: string | Date, fin: string | Date) {
+  exigirPasado(fin);
   if (ms(inicio) < Date.now() - DIAS_ATRAS * 86_400_000) throw new ErrorApp(400, `Solo se corrigen horas de los últimos ${DIAS_ATRAS} días`);
 }
 
@@ -46,13 +52,17 @@ async function tramo(tx: TransactionSql, id: string) {
   return i;
 }
 
-/** Reloj olvidado (todavía abierto): se cierra con la hora real; la tarea (y su tanda) queda en pausa. */
+/**
+ * Reloj olvidado (todavía abierto): se cierra con la hora real; la tarea (y su tanda) queda en pausa.
+ * Sin ventana de 31 días: si no, un reloj viejo solo se podría parar "ahora" y contaría todo ese tiempo (CA-13.7).
+ */
 export async function cerrarConHora(ctx: Ctx, id: string, horaFin: string, motivo: string) {
   const r = await enTx(async (tx) => {
     const i = await tramo(tx, id);
     if (i.hora_fin) throw new ErrorApp(409, 'Ese reloj ya está cerrado: usá "Corregir fin"');
     if (ms(horaFin) < ms(i.hora_inicio)) throw new ErrorApp(400, 'La hora de cierre no puede ser anterior al inicio');
-    exigirVentana(i.hora_inicio, horaFin);
+    exigirPasado(horaFin);
+    exigirTope(i.hora_inicio, horaFin);
     await exigirOTsAbiertas(tx, i.tarea_id, i.tanda_id);
     await tx`UPDATE tarea_intervalo SET hora_fin = ${horaFin}, motivo_cierre = 'CORRECCION', cerrado_por = ${ctx.usuarioId}, motivo_correccion = ${motivo}
              WHERE id = ${id}`;
@@ -95,7 +105,7 @@ export async function cargarManual(ctx: Ctx, d: Manual) {
     const [previo] = await tx<{ id: string }[]>`SELECT id FROM tarea_intervalo WHERE clave_idempotencia = ${d.claveIdempotencia}`;
     if (previo) return { id: previo.id, repetido: true };
     if (ms(d.horaFin) <= ms(d.horaInicio)) throw new ErrorApp(400, 'La hora de fin tiene que ser posterior al inicio');
-    if (ms(d.horaFin) - ms(d.horaInicio) > HORAS_MAX_TRAMO * 3_600_000) throw new ErrorApp(400, `Un tramo no puede pasar de ${HORAS_MAX_TRAMO} horas`);
+    exigirTope(d.horaInicio, d.horaFin);
     exigirVentana(d.horaInicio, d.horaFin);
     const [t] = await tx<{ persona_asignada_id: string | null; estado: string }[]>`SELECT persona_asignada_id, estado FROM tarea WHERE id = ${d.tareaId}`;
     if (!t) throw new ErrorApp(404, 'Tarea no encontrada');
